@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vidhi: GST and Company Law Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="icon" type="image/png" href="../data/assets/trial.png">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,600&family=Public+Sans:wght@400;500;600&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #F3F6F6;
+      --panel: #FFFFFF;
+      --ink: #14212B;
+      --muted: #5B6B76;
+      --line: #D8E0E3;
+      --accent: #0E6B66;
+      --accent-ink: #FFFFFF;
+      --cite: #8A6420;
+      --cite-bg: #F6EBD3;
+      --user: #E3EFEE;
+      --danger: #B3261E;
+      color-scheme: light
+    }
+
+    @media (prefers-color-scheme:dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0F171C;
+        --panel: #16222A;
+        --ink: #E6EEF1;
+        --muted: #93A4AE;
+        --line: #27373F;
+        --accent: #3FB3AA;
+        --accent-ink: #06201E;
+        --cite: #E3BC6B;
+        --cite-bg: #35290F;
+        --user: #1B3036;
+        --danger: #F2877F;
+        color-scheme: dark
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0F171C;
+      --panel: #16222A;
+      --ink: #E6EEF1;
+      --muted: #93A4AE;
+      --line: #27373F;
+      --accent: #3FB3AA;
+      --accent-ink: #06201E;
+      --cite: #E3BC6B;
+      --cite-bg: #35290F;
+      --user: #1B3036;
+      --danger: #F2877F;
+      color-scheme: dark
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    html,
+    body {
+      height: 100%;
+      margin: 0
+    }
+
+    body {
+      font: 15px/1.5 "Public Sans", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px)
+    }
+
+    body{
+      overflow-x: hidden;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      cursor: pointer
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr) 0;
+      height: 100%;
+      transition: grid-template-columns .2s
+    }
+
+    .app.show-src {
+      grid-template-columns: 260px minmax(0, 1fr) 340px
+    }
+
+    aside {
+      background: var(--panel);
+      border-right: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      min-height: 0
+    }
+
+    .brand {
+      padding: 18px 18px 12px;
+      font: 600 22px "Newsreader", serif
+    }
+
+    .brand small {
+      display: block;
+      font: 400 12.5px "Public Sans", sans-serif;
+      color: var(--muted)
+    }
+
+    .new {
+      margin: 6px 14px 10px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 600
+    }
+
+    #history {
+      flex: 1;
+      overflow: auto;
+      padding: 0 8px
+    }
+
+    #history button {
+      display: block;
+      width: 100%;
+      text-align: left;
+      border: 0;
+      background: none;
+      padding: 8px 10px;
+      border-radius: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--muted)
+    }
+
+    #history button.on,
+    #history button:hover {
+      background: var(--bg);
+      color: var(--ink)
+    }
+
+    .foot {
+      padding: 12px 16px;
+      border-top: 1px solid var(--line);
+      font-size: 12.5px;
+      color: var(--muted)
+    }
+
+    .foot button {
+      border: 0;
+      background: none;
+      padding: 0;
+      text-decoration: underline;
+      color: var(--muted)
+    }
+
+    #who {
+      margin-bottom: 6px;
+      color: var(--ink);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap
+    }
+
+    main {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      min-width: 0
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 20px;
+      border-bottom: 1px solid var(--line);
+      background: var(--panel)
+    }
+
+    header h1 {
+      margin: 0;
+      font: 600 16px "Public Sans", sans-serif;
+      flex: 1
+    }
+
+    #menu {
+      display: none;
+      border: 1px solid var(--line);
+      background: none;
+      border-radius: 6px;
+      padding: 4px 10px
+    }
+
+    #mode {
+      font-size: 12.5px;
+      color: var(--muted)
+    }
+
+    #feed {
+      flex: 1;
+      overflow: auto;
+      padding: 24px 20px
+    }
+
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto
+    }
+
+    .empty h2 {
+      font: 600 30px/1.2 "Newsreader", serif;
+      margin: 8vh 0 8px
+    }
+
+    .empty p {
+      color: var(--muted);
+      margin: 0 0 18px;
+      max-width: 52ch
+    }
+
+    .chips {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: flex-start
+    }
+
+    .chips button {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 9px 12px;
+      text-align: left
+    }
+
+    .chips button:hover {
+      border-color: var(--accent)
+    }
+
+    .msg {
+      margin: 0 0 22px
+    }
+
+    .msg.user .body {
+      background: var(--user);
+      padding: 10px 14px;
+      border-radius: 12px;
+      margin-left: 15%;
+      white-space: pre-wrap
+    }
+
+    .msg.bot .body {
+      font: 17px/1.65 "Newsreader", serif
+    }
+
+    .msg.bot .body p {
+      margin: 0 0 .8em
+    }
+
+    .msg.bot .body ul {
+      margin: 0 0 .8em;
+      padding-left: 1.2em
+    }
+
+    .cite {
+      font: 600 11.5px "Public Sans", sans-serif;
+      background: var(--cite-bg);
+      color: var(--cite);
+      border: 0;
+      border-radius: 4px;
+      padding: 1px 5px;
+      margin: 0 1px;
+      vertical-align: 1px
+    }
+
+    .tools {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+      align-items: center;
+      color: var(--muted);
+      font-size: 13px
+    }
+
+    .tools button {
+      border: 1px solid var(--line);
+      background: none;
+      border-radius: 6px;
+      padding: 2px 9px
+    }
+
+    .tools button.on {
+      border-color: var(--accent);
+      color: var(--accent)
+    }
+
+    .stamp {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-left: auto
+    }
+
+    .err {
+      color: var(--danger)
+    }
+
+    .typing {
+      color: var(--muted);
+      font-style: italic
+    }
+
+    form {
+      padding: 12px 20px 8px;
+      background: var(--bg)
+    }
+
+    .box {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 8px
+    }
+
+    textarea {
+      flex: 1;
+      border: 0;
+      resize: none;
+      background: none;
+      color: inherit;
+      font: inherit;
+      max-height: 160px;
+      padding: 6px 8px;
+      outline: none
+    }
+
+    .send {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border: 0;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-weight: 600
+    }
+
+    .send:disabled {
+      opacity: .5;
+      cursor: default
+    }
+
+    .disc {
+      max-width: 720px;
+      margin: 6px auto 0;
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center
+    }
+
+    #src {
+      background: var(--panel);
+      border-left: 1px solid var(--line);
+      overflow: auto;
+      min-height: 0;
+      visibility: hidden
+    }
+
+    .show-src #src {
+      visibility: visible
+    }
+
+    #src .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+      font-weight: 600
+    }
+
+    #src .top button {
+      border: 0;
+      background: none;
+      font-size: 20px;
+      line-height: 1
+    }
+
+    .card {
+      margin: 12px 14px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px
+    }
+
+    .card.hit {
+      border-color: var(--cite);
+      background: var(--cite-bg)
+    }
+
+    .card h3 {
+      margin: 0 0 2px;
+      font: 600 14px "Public Sans", sans-serif
+    }
+
+    .card .meta {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 6px
+    }
+
+    .card blockquote {
+      margin: 0;
+      font: 15px/1.55 "Newsreader", serif
+    }
+
+    @media (max-width:860px) {
+
+      .app,
+      .app.show-src {
+        grid-template-columns: minmax(0, 1fr)
+      }
+
+      aside {
+        position: fixed;
+        inset: 0 auto 0 0;
+        width: 270px;
+        z-index: 5;
+        transform: translateX(-100%);
+        transition: transform .2s;
+        padding-top: env(safe-area-inset-top, 0px)
+      }
+
+      .nav aside {
+        transform: none
+      }
+
+      #menu {
+        display: block
+      }
+
+      #src {
+        position: fixed;
+        inset: 0;
+        z-index: 6;
+        padding-top: env(safe-area-inset-top, 0px)
+      }
+
+      .msg.user .body {
+        margin-left: 5%
+      }
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+      * {
+        transition: none !important
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app" id="app">
+    <aside>
+      <div class="brand">Vidhi<small>GST and company law assistant</small></div>
+      <button class="new" id="new">New question</button>
+      <div id="history" aria-label="Past conversations"></div>
+      <div class="foot">
+        <div id="who"></div><button id="theme">Switch theme</button> &nbsp;·&nbsp; <button id="logout" hidden>Sign
+          out</button><br>Answers are AI guidance, not professional advice.
+      </div>
+    </aside>
+    <main>
+      <header>
+        <button id="menu" aria-label="Open history">Menu</button>
+        <h1 id="title">New question</h1>
+        <span id="mode"></span>
+      </header>
+      <div id="feed">
+        <div class="wrap" id="wrap"></div>
+      </div>
+      <form id="form">
+        <div class="box">
+          <textarea id="q" rows="1" placeholder="Ask about GST, the Companies Act, filings or compliance"
+            aria-label="Your question"></textarea>
+          <button class="send" id="send" type="submit">Ask</button>
+        </div>
+        <p class="disc">Check important answers against the cited provision or with a CA, CS or lawyer.</p>
+      </form>
+    </main>
+    <section id="src" aria-label="Sources">
+      <div class="top"><span>Sources</span><button id="closeSrc" aria-label="Close sources">&times;</button></div>
+      <div id="srcList"></div>
+    </section>
+  </div>
+
+  <script>
+    /* ===== Configuration: point this at your FastAPI backend ===== */
+    const API_BASE = "";            // e.g. "https://api.yourdomain.com" ("" = same origin)
+    const KB_UPDATED = "Knowledge base updated: not connected";
+
+    /* ===== State ===== */
+    const $ = id => document.getElementById(id);
+    let chats = [], cur = null, busy = false, demo = false;
+
+    function load() { try { chats = JSON.parse(localStorage.getItem("vidhi_chats") || "[]"); } catch (e) { chats = []; } }
+    function save() { try { localStorage.setItem("vidhi_chats", JSON.stringify(chats.slice(0, 50))); } catch (e) { } }
+    function esc(s) { return s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+    function uid() { return Math.random().toString(36).slice(2, 10); }
+
+    /* ===== Demo answer used when the backend is not reachable ===== */
+    function demoReply() {
+      return {
+        answer:
+          "This is a demo answer, shown because no backend is connected yet.\n\nInput tax credit under GST is available only when the conditions in the CGST Act are met [1]. In broad terms you must hold a valid tax invoice, have received the goods or services, and the supplier must have filed their return and paid the tax [1][2].\n\n- Check the invoice appears in your GSTR-2B.\n- Reverse the credit if the supplier is not paid within the prescribed period.",
+        citations: [
+          { id: 1, title: "CGST Act, 2017", ref: "Section 16", excerpt: "Eligibility and conditions for taking input tax credit (demo placeholder text).", date: "In force" },
+          { id: 2, title: "CGST Rules, 2017", ref: "Rule 36", excerpt: "Documentary requirements and conditions for claiming input tax credit (demo placeholder text).", date: "In force" }],
+        asOf: new Date().toISOString().slice(0, 10)
+      };
+    }
+
+    /* ===== Backend call: POST /api/chat ===== */
+    async function ask(messages) {
+      try {
+        const r = await fetch(API_BASE + "/api/chat", { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages }) });
+        if (r.status === 401) { location.href = "login.html"; return null; }
+        if (!r.ok) {
+          let detail = "";
+          try { detail = (await r.json()).detail; } catch (_) {}
+          return { answer: (detail || ("Server error (" + r.status + "). Please check terminal logs.")), citations: [], error: true };
+        }
+        demo = false; return await r.json();
+      } catch (e) {
+        demo = true; await new Promise(r => setTimeout(r, 700)); return demoReply();
+      }
+    }
+
+    /* ===== Rendering ===== */
+    function fmt(text, cites, mi) {
+      const lines = esc(text).split("\n"); let html = "", inList = false;
+      for (const l of lines) {
+        if (/^\s*[-*] /.test(l)) { if (!inList) { html += "<ul>"; inList = true; } html += "<li>" + l.replace(/^\s*[-*] /, "") + "</li>"; }
+        else { if (inList) { html += "</ul>"; inList = false; } if (l.trim()) html += "<p>" + l + "</p>"; }
+      }
+      if (inList) html += "</ul>";
+      return html.replace(/\[(\d+)\]/g, (m, n) => cites && cites.find(c => c.id == n) ? `<button class="cite" data-m="${mi}" data-n="${n}">${n}</button>` : m);
+    }
+    function render() {
+      const c = chats.find(x => x.id === cur); const wrap = $("wrap");
+      $("title").textContent = c ? c.title : "New question";
+      $("mode").textContent = demo ? "Demo mode" : "";
+      if (!c || !c.msgs.length) {
+        wrap.innerHTML = `<div class="empty"><h2>Ask a GST or company law question</h2><p>Answers cite the section, rule or notification they come from, so you can check them.</p><div class="chips">
+    <button>When can I claim input tax credit on a purchase?</button>
+    <button>What is the due date for filing Form MGT-7?</button>
+    <button>Is GST payable on a director's remuneration?</button></div></div>`;
+        wrap.querySelectorAll(".chips button").forEach(b => b.onclick = () => send(b.textContent));
+      } else {
+        wrap.innerHTML = c.msgs.map((m, i) => m.role === "user"
+          ? `<div class="msg user"><div class="body">${esc(m.content)}</div></div>`
+          : `<div class="msg bot"><div class="body ${m.error ? "err" : ""}">${m.pending ? '<span class="typing">Searching the law...</span>' : fmt(m.content, m.citations, i)}</div>
+         ${m.pending || m.error ? "" : `<div class="tools"><button data-f="up" data-m="${i}" class="${m.fb === "up" ? "on" : ""}">Helpful</button><button data-f="down" data-m="${i}" class="${m.fb === "down" ? "on" : ""}">Wrong or unclear</button><button data-s="${i}">Sources (${(m.citations || []).length})</button><span class="stamp">As of ${m.asOf || ""}</span></div>`}</div>`).join("");
+      }
+      const feed = $("feed"); feed.scrollTop = feed.scrollHeight;
+      $("history").innerHTML = chats.map(x => `<button data-id="${x.id}" class="${x.id === cur ? "on" : ""}">${esc(x.title)}</button>`).join("");
+    }
+
+    function openSources(mi, hit) {
+      const c = chats.find(x => x.id === cur); const m = c.msgs[mi]; if (!m || !m.citations) return;
+      $("srcList").innerHTML = m.citations.map(s => `<div class="card ${s.id == hit ? "hit" : ""}"><h3>[${s.id}] ${esc(s.title)}, ${esc(s.ref)}</h3><div class="meta">${esc(s.date || "")}</div><blockquote>${esc(s.excerpt)}</blockquote></div>`).join("");
+      $("app").classList.add("show-src");
+    }
+
+    /* ===== Actions ===== */
+    async function send(text) {
+      text = text.trim(); if (!text || busy) return; busy = true; $("send").disabled = true;
+      let c = chats.find(x => x.id === cur);
+      if (!c) { c = { id: uid(), title: text.slice(0, 48), msgs: [] }; chats.unshift(c); cur = c.id; }
+      c.msgs.push({ role: "user", content: text }); c.msgs.push({ role: "assistant", content: "", pending: true }); render();
+      const history = c.msgs.filter(m => !m.pending).map(m => ({ role: m.role, content: m.content }));
+      const res = await ask(history);
+      const bot = c.msgs[c.msgs.length - 1]; delete bot.pending;
+      if (res && res.answer) { bot.content = res.answer; bot.citations = res.citations || []; bot.asOf = res.asOf || new Date().toISOString().slice(0, 10); if (res.error) bot.error = true; }
+      else { bot.content = "The assistant could not answer this. Try rephrasing, or check your connection."; bot.error = true; }
+      busy = false; $("send").disabled = false; save(); render();
+    }
+
+    $("form").onsubmit = e => { e.preventDefault(); const v = $("q").value; $("q").value = ""; $("q").style.height = "auto"; send(v); };
+    $("q").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("form").requestSubmit(); } };
+    $("q").oninput = e => { e.target.style.height = "auto"; e.target.style.height = e.target.scrollHeight + "px"; };
+    $("new").onclick = () => { cur = null; $("app").classList.remove("show-src", "nav"); render(); $("q").focus(); };
+    $("closeSrc").onclick = () => $("app").classList.remove("show-src");
+    $("menu").onclick = () => $("app").classList.toggle("nav");
+    $("history").onclick = e => { const b = e.target.closest("button"); if (b) { cur = b.dataset.id; $("app").classList.remove("show-src", "nav"); render(); } };
+    $("wrap").onclick = e => {
+      const t = e.target.closest("button"); if (!t) return;
+      if (t.classList.contains("cite")) openSources(+t.dataset.m, t.dataset.n);
+      else if (t.dataset.s) openSources(+t.dataset.s);
+      else if (t.dataset.f) {
+        const c = chats.find(x => x.id === cur); const m = c.msgs[+t.dataset.m]; m.fb = m.fb === t.dataset.f ? null : t.dataset.f; save(); render();
+        if (!demo) fetch(API_BASE + "/api/feedback", { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chat: c.id, index: +t.dataset.m, rating: m.fb }) }).catch(() => { });
+      }
+    };
+    $("theme").onclick = () => {
+      const d = document.documentElement, dark = d.dataset.theme === "dark" || (!d.dataset.theme && matchMedia("(prefers-color-scheme:dark)").matches);
+      d.dataset.theme = dark ? "light" : "dark";
+    };
+
+    async function checkAuth() {
+      try {
+        const r = await fetch(API_BASE + "/api/auth/me", { credentials: "include" });
+        if (r.status === 401) { location.href = "login.html"; return; }
+        if (r.ok) { const u = (await r.json()).user; $("who").textContent = u.name + " (" + u.email + ")"; $("logout").hidden = false; }
+      } catch (e) { /* backend unreachable: stay in demo mode */ }
+    }
+    $("logout").onclick = async () => { try { await fetch(API_BASE + "/api/auth/logout", { method: "POST", credentials: "include" }); } catch (e) { } location.href = "login.html"; };
+    load(); render(); checkAuth();
+  </script>
+</body>
+
+</html>
